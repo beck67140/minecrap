@@ -3,16 +3,22 @@ from ursina.prefabs.first_person_controller import FirstPersonController
 import random
 from math import floor
 app = Ursina()
+window.fps_counter.enabled = True
+application.target_fps = 9999
 textures = {
     1: load_texture("Grass.png"),
     2: load_texture("Dirt.png"),
     3: load_texture("Brick.png"),
     4: load_texture("Wood.png"),
     5: load_texture("Stone.png"),
+    6: load_texture("Cobblestone2.png"),
+    7: load_texture("Bedrock.png")
 }
 sky_bg = load_texture("Sky.png")
 space_bg = load_texture("Space.png")
 multiverse_bg = load_texture("Multiverse.png")
+earth_bg = load_texture("Earthv2.png")
+universe_bg = load_texture("Universe.png")
 build_sound = Audio("Build_Sound.wav", loop=False, autoplay=False)
 block_pick = 1
 class Block(Button):
@@ -60,9 +66,39 @@ class Multiverse(Entity):
             parent=scene,
             model="sphere",
             texture=multiverse_bg,
-            scale=2000,
+            scale=15000,
             double_sided=True
         )
+class Earth(Entity):
+	def __init__(self):
+		super().__init__(
+			parent=scene,
+			model="sphere",
+			texture=earth_bg,
+			scale=150.5,
+			double_sided=False
+		)
+class Globe(Entity):
+	def __init__(self):
+		super().__init__(
+			parent=scene,
+			model="sphere",
+			texture=earth_bg,
+			scale=1,
+			double_sided=True,
+			x=10,
+			y=6,
+			z=10
+		)
+class Universe(Entity):
+	def __init__(self):
+		super().__init__(
+			parent=scene,
+			model="sphere",
+			texture=universe_bg,
+			scale=751,
+			double_sided=True
+		)
 class Tree(Entity):
     def __init__(self, position=(0,0,0)):
         super().__init__(
@@ -90,7 +126,7 @@ def generate_terrain():
                     Block(position=(x,y,z), texture=textures[2])
                 else:
                     Block(position=(x,y,z), texture=textures[5])
-            Block(position=(x,-1,z), texture=textures[5], breakable=False)
+            Block(position=(x,-1,z), texture=textures[7], breakable=False)
 def update():
     global block_pick
     for i in range(1,6):
@@ -117,20 +153,33 @@ def update():
         if not hit.hit:
             Block(position=place_pos, texture=textures[block_pick])
             build_sound.play()
+    if held_keys['r']:
+        if not player.is_sprinting:
+            player.is_sprinting = True
+            player.speed = player.sprint_speed
+    else:
+        if player.is_sprinting:
+            player.is_sprinting = False
+            player.speed = player.stand_speed
     if held_keys["escape"]:
         application.quit()
     if player.y <= -42:
-        player.position = (10,10,10)
-player = FirstPersonController(position=(10,10,10))
+        player.position = (10,10,11.5)
+player = FirstPersonController(position=(10,10,11.5))
 player.cursor.visible = True
 player.stand_height = 4
 player.crouch_height = 3
 player.is_crouching = False
 player.crouch_speed = 1.5
 player.stand_speed = player.speed
+player.sprint_speed = player.speed + 5
+player.is_sprinting = False
 sky = Sky()
 space = Space()
 multiverse = Multiverse()
+earth = Earth()
+globe = Globe()
+universe = Universe
 generate_trees
 generate_terrain()
 if __name__ == "__main__":
