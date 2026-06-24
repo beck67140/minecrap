@@ -11,8 +11,6 @@ textures = {
     3: load_texture("Brick.png"),
     4: load_texture("Wood.png"),
     5: load_texture("Stone.png"),
-    6: load_texture("Cobblestone2.png"),
-    7: load_texture("Bedrock.png")
 }
 sky_bg = load_texture("Sky.png")
 space_bg = load_texture("Space.png")
@@ -126,7 +124,7 @@ def generate_terrain():
                     Block(position=(x,y,z), texture=textures[2])
                 else:
                     Block(position=(x,y,z), texture=textures[5])
-            Block(position=(x,-1,z), texture=textures[7], breakable=False)
+            Block(position=(x,-1,z), texture=textures[5], breakable=False)
 def update():
     global block_pick
     for i in range(1,6):
